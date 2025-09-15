@@ -67,12 +67,29 @@ This project automates the contract proposal process for consultants by:
 - **Documentation**: Markdown-based project documentation
 - **Integration**: Circleback transcript analysis
 - **Output**: Google Docs integration for proposal delivery
+- **AI Assistance**: GitHub Copilot with project-specific guidelines
+
+## Development Guidelines
+
+This project follows specific conventions and standards outlined in:
+- **`AGENTS.md`**: Code style guidelines, git commit conventions, and project standards
+- **`.github/copilot-instructions.md`**: GitHub Copilot configuration for consistent AI assistance
+- **`CLAUDE.md`**: Claude-specific instructions and references
+
+### Git Commit Convention
+The project uses [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format:
+```
+<type>[scope]: <description>
+```
+**Types**: `feat`, `fix`, `docs`, `refactor`, `ci`, `chore`  
+**Scopes**: `workflow`, `agents`, `research`, `proposals`, `api`
 
 ## Project Structure
 
 ```
 agentics/
 ├── .github/
+│   ├── copilot-instructions.md # GitHub Copilot configuration
 │   └── workflows/
 │       └── hello-world.yml     # Sample GitHub Actions workflow
 ├── meetings/
@@ -80,6 +97,8 @@ agentics/
 │       ├── AGENDA.md           # Meeting agenda and planning
 │       ├── john-berryman-contract-proposal-workflow-description.md
 │       └── john-berryman-services-profile.md
+├── AGENTS.md                   # AI agent guidelines and conventions
+├── CLAUDE.md                   # Claude-specific instructions
 └── README.md                   # This file
 ```
 
@@ -105,9 +124,18 @@ agentics/
 git clone https://github.com/o3-cloud/agentics.git
 cd agentics
 
+# Review the development guidelines
+cat AGENTS.md
+
 # Review the workflow documentation
 cat meetings/2025-09-15/john-berryman-contract-proposal-workflow-description.md
 ```
+
+### Development Setup
+Before contributing, please review:
+1. **`AGENTS.md`** - Project standards and conventions
+2. **`.github/copilot-instructions.md`** - AI assistance configuration
+3. Meeting documentation in `meetings/2025-09-15/` for current requirements
 
 ## Roadmap
 
