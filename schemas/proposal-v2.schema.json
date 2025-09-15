@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ConsultingDocument",
+  "type": "object",
+  "properties": {
+    "client": {
+      "type": "string",
+      "description": "Name of the client or organization."
+    },
+    "project_title": {
+      "type": "string",
+      "description": "Title of the consulting engagement or project."
+    },
+    "situation_appraisal": {
+      "type": "string",
+      "description": "Description of the current situation, context, and challenges."
+    },
+    "objectives": {
+      "type": "array",
+      "description": "List of objectives for the engagement.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "value": {
+      "type": "array",
+      "description": "Expected value or benefits delivered through the engagement.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "methodology": {
+      "type": "object",
+      "description": "Details of the consulting methodology, with options if applicable.",
+      "properties": {
+        "options": {
+          "type": "array",
+          "description": "Different consulting packages or approaches.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "option_name": { "type": "string" },
+              "description": { "type": "string" },
+              "deliverables": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            },
+            "required": ["option_name", "description"]
+          }
+        }
+      }
+    },
+    "joint_accountabilities": {
+      "type": "object",
+      "description": "Responsibilities of client and consultant.",
+      "properties": {
+        "client": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "consultant": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "terms_and_conditions": {
+      "type": "object",
+      "properties": {
+        "pricing": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "option_name": { "type": "string" },
+              "price": { "type": "string" }
+            },
+            "required": ["option_name", "price"]
+          }
+        },
+        "payment_terms": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  },
+  "required": [
+    "client",
+    "project_title",
+    "situation_appraisal",
+    "objectives",
+    "value",
+    "methodology",
+    "joint_accountabilities",
+    "terms_and_conditions"
+  ]
+}
