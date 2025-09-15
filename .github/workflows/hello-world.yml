@@ -1,0 +1,65 @@
+name: Hello World Workflow
+
+# Trigger the workflow on multiple events
+on:
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+  
+  # Triggers the workflow on push or pull request events
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  
+  # Run on schedule (every day at 9 AM UTC)
+  # schedule:
+  #   - cron: '0 9 * * *'
+  
+  # Trigger on issues and issue comments
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+
+# Define the jobs to run
+jobs:
+  hello-world:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+    
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      # Simple hello world echo
+      - name: Say Hello
+        run: echo "Hello, World! 🌍"
+      
+      # Show some environment information
+      - name: Show environment info
+        run: |
+          echo "Workflow triggered by: ${{ github.event_name }}"
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch: ${{ github.ref }}"
+          echo "Actor: ${{ github.actor }}"
+          echo "Timestamp: $(date)"
+      
+      # Multi-line hello with different messages
+      - name: Extended Hello
+        run: |
+          echo "===================="
+          echo "🚀 GitHub Actions Demo"
+          echo "===================="
+          echo "Hello from GitHub Actions!"
+          echo "This workflow was triggered successfully."
+          echo "Have a great day! ✨"
+          echo "===================="
+      
+      # Show workflow context (useful for debugging)
+      - name: Display GitHub context
+        run: |
+          echo "GitHub context:"
+          echo "Event: ${{ toJson(github.event) }}"
+        if: github.event_name == 'workflow_dispatch'
