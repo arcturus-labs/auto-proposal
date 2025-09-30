@@ -52,8 +52,16 @@
 - **John:** Gather 2-3 sample conversation transcripts (anonymized) that could trigger proposal generation
 - **John:** Consider any specific requirements or preferences for the proposal format
 
+## Frameworks to Evaluate
+
+- https://fast-agent.ai/
+- https://docs.agno.com/introduction
+- https://github.com/anthropics/claude-code-sdk-python
+- 
+
 ## Follow-up Items
 - [ ] **Complete integration setup** - Assignee: Owen - Due: Before next session
 - [ ] **Test workflow with sample transcripts** - Assignee: Owen - Due: Within 1 week
-- [ ] **Schedule next pairing session** - Assignee: Owen - Due: End of meeting
-- [ ] **Document technical decisions made** - Assignee: Owen - Due: Within 24 hours
+- [X] **Schedule next pairing session** - Assignee: Owen - Due: End of meeting
+- [X] **Document technical decisions made** - Assignee: Owen - Due: Within 24 hours
+
