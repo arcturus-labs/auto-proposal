@@ -11,7 +11,9 @@ on:
         required: false
         type: number
         default: 10
-    secrets: inherit
+    secrets:
+      OPENROUTER_API_KEY:
+        required: true
 
 jobs:
   scheduled-task:
