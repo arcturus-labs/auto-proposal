@@ -1,0 +1,43 @@
+name: Proposal Workflow
+
+permissions:
+  contents: write
+  
+# Trigger the workflow on multiple events
+on:
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+  
+  # Triggers the workflow on push or pull request events
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  
+  # Run on schedule (every day at 9 AM UTC)
+  # schedule:
+  #   - cron: '0 9 * * *'
+  
+  # Trigger on issues and issue comments
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+
+# Define the jobs to run
+jobs:
+  hello-world:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+    
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      # Run agent proposal script
+      - name: Run Proposal Script
+        uses: ./.github/workflows/_agent.yml
+        with:
+          agent-name: proposals
