@@ -1,0 +1,41 @@
+permissions:
+  contents: read
+
+on:
+  workflow_call:
+    inputs:
+      agent-name:
+        required: true
+        type: string
+      timeout-minutes:
+        required: false
+        type: number
+        default: 10
+    secrets:
+      OPENROUTER_API_KEY:
+        required: true
+
+jobs:
+  scheduled-task:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python
+        run: uv python install
+
+      - name: Install Task runner
+        run: |
+          sudo sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b /usr/local/bin
+
+      - name: Run agent setup
+        working-directory: agents/${{ inputs.agent-name }}
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          task run

@@ -1,0 +1,20 @@
+version: 3
+tasks:
+  context:
+    desc: Fetch context for the proposals agent
+    cmds:
+      - mkdir -p workspace
+      - mkdir -p workspace/context
+      - mkdir -p workspace/output
+  chat:
+    desc: Run the proposals agent in chat mode
+    cmds:
+      - uv run agent.py
+  run:
+    desc: Run the proposals agent in run mode
+    cmds:
+      - uv run agent.py -p PROMPT.txt
+  clean:
+    desc: Clean up temporary files
+    cmds:
+      - rm -rf workspace

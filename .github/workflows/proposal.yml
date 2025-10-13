@@ -1,0 +1,16 @@
+name: Proposals workflow
+# Explicitly set least-privilege permissions (read-only by default)
+permissions:
+  contents: read
+
+on:
+  # Allow manual triggering of the workflow
+  workflow_dispatch:
+
+jobs:
+  proposals-agent:
+    uses: ./.github/workflows/_agent.yml
+    with:
+      agent-name: proposals
+    secrets:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
