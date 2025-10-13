@@ -1,5 +1,4 @@
 # FastAgent secrets file
-fastagent.secrets.yaml
 
 # Python
 __pycache__/

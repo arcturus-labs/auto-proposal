@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  gmail-newsletter:
+  proposals-agent:
     uses: ./.github/workflows/_agent.yml
     with:
       agent-name: proposals
