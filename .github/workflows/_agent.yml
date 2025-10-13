@@ -1,48 +1,39 @@
-name: Reusable Agent Workflow
+permissions:
+  contents: read
 
 on:
   workflow_call:
     inputs:
       agent-name:
-        description: "Name of the agent to run"
         required: true
         type: string
       timeout-minutes:
-        description: "Timeout in minutes"
         required: false
         type: number
-        default: 30
-    secrets:
-      AGENT_TOKEN:
-        description: "Token for agent authentication"
-        required: false
-    outputs:
-      result:
-        description: "Agent execution result"
-        value: ${{ jobs.run-agent.outputs.result }}
-      status:
-        description: "Agent execution status"
-        value: ${{ jobs.run-agent.outputs.status }}
+        default: 10
+    secrets: inherit
 
 jobs:
-  run-agent:
+  scheduled-task:
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.timeout-minutes }}
-    outputs:
-      result: ${{ steps.execute.outputs.result }}
-      status: ${{ steps.execute.outputs.status }}
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup environment
-        run: |
-          echo "Agent: ${{ inputs.agent-name }}"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
 
-      - name: Execute agent
-        id: execute
+      - name: Set up Python
+        run: uv python install
+
+      - name: Install Task runner
         run: |
-          echo "result=success" >> $GITHUB_OUTPUT
-          echo "status=completed" >> $GITHUB_OUTPUT
-          # Add your agent execution logic here
+          sudo sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b /usr/local/bin
+
+      - name: Run agent setup
+        working-directory: agents/${{ inputs.agent-name }}
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          task run
