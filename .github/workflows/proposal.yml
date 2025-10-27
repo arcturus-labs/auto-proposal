@@ -1,8 +1,9 @@
 name: Proposals workflow
-# Explicitly set least-privilege permissions (read-only by default)
+# Permissions required for automated PR creation
 permissions:
-  contents: read
-  issues: read
+  contents: write        # Create branches, commit, push
+  pull-requests: write   # Create and update PRs
+  issues: read          # Read issue data
 
 on:
   # Trigger when an issue is labeled
