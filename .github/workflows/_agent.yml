@@ -11,6 +11,22 @@ on:
         required: false
         type: number
         default: 10
+      issue-title:
+        required: false
+        type: string
+        default: ''
+      issue-body:
+        required: false
+        type: string
+        default: ''
+      issue-number:
+        required: false
+        type: number
+        default: 0
+      issue-user:
+        required: false
+        type: string
+        default: ''
     secrets:
       OPENROUTER_API_KEY:
         required: true
@@ -32,6 +48,24 @@ jobs:
       - name: Install Task runner
         run: |
           sudo sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b /usr/local/bin
+
+      - name: Create PROMPT.txt from issue data
+        if: inputs.issue-title != ''
+        working-directory: agents/${{ inputs.agent-name }}
+        run: |
+          cat > PROMPT.txt << 'EOF'
+          # GitHub Issue: ${{ inputs.issue-title }}
+
+          **Issue #${{ inputs.issue-number }}** opened by @${{ inputs.issue-user }}
+
+          ## Issue Description
+
+          ${{ inputs.issue-body }}
+
+          ---
+
+          Please analyze this GitHub issue for a consulting opportunity and generate an appropriate proposal following your standard workflow.
+          EOF
 
       - name: Run agent setup
         working-directory: agents/${{ inputs.agent-name }}

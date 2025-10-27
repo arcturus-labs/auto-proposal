@@ -46,6 +46,39 @@ This project automates the contract proposal process for consultants by:
 - Iterative refinement based on feedback
 - Quality assurance before client delivery
 
+## Usage: Triggering Proposal Generation
+
+The proposals agent can be triggered automatically using GitHub Issues (IssueOps pattern):
+
+### Creating a Proposal Request
+
+1. **Navigate to Issues** → Click "New Issue"
+2. **Select Template** → Choose "Proposal Opportunity"
+3. **Fill in Details**:
+   - Company name and industry
+   - Key stakeholders and contacts
+   - Technical challenges identified
+   - Opportunity context (transcripts, meeting notes, etc.)
+   - Timeline and special instructions
+4. **Submit Issue** → The proposals agent will automatically start processing
+
+### What Happens Next
+
+When you create an issue with the "proposal" label:
+- ✅ GitHub Actions workflow triggers automatically
+- ✅ Issue data is passed to the proposals agent
+- ✅ Agent analyzes the opportunity and generates proposal
+- ✅ Progress is visible in GitHub Actions tab
+- ✅ Results are captured for review
+
+### Manual Triggering
+
+You can also trigger the workflow manually:
+1. Go to **Actions** tab
+2. Select **Proposals workflow**
+3. Click **Run workflow**
+4. This is useful for re-running or testing without creating an issue
+
 ## Workflow Architecture
 
 ### Primary Workflow: Contract Proposal Generation
