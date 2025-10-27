@@ -1,4 +1,5 @@
 import asyncio
+from mcp_agent import RequestParams
 from mcp_agent.core.fastagent import FastAgent
 
 # Create the application
@@ -8,6 +9,9 @@ fast = FastAgent("proposals-agent")
 @fast.agent(
         name="default", 
         instruction="You are a helpful AI Agent",
+        request_params=RequestParams(
+            max_response_tokens=20000,
+        ),
         servers=["git", "search", "time", "thinking", "filesystem", "fetch"])
 
 async def main():
