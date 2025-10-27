@@ -10,7 +10,7 @@ fast = FastAgent("proposals-agent")
         name="default", 
         instruction="You are a helpful AI Agent",
         request_params=RequestParams(
-            max_response_tokens=20000,
+            maxTokens=20000,
         ),
         servers=["git", "search", "time", "thinking", "filesystem", "fetch"])
 
