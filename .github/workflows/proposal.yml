@@ -1,16 +1,27 @@
 name: Proposals workflow
-# Explicitly set least-privilege permissions (read-only by default)
+# Permissions required for automated PR creation
 permissions:
-  contents: read
+  contents: write        # Create branches, commit, push
+  pull-requests: write   # Create and update PRs
+  issues: read          # Read issue data
 
 on:
+  # Trigger when an issue is labeled
+  issues:
+    types: [labeled]
   # Allow manual triggering of the workflow
   workflow_dispatch:
 
 jobs:
   proposals-agent:
+    # Only run when the "proposal" label is applied
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'proposal'
     uses: ./.github/workflows/_agent.yml
     with:
       agent-name: proposals
+      issue-title: ${{ github.event.issue.title || '' }}
+      issue-body: ${{ github.event.issue.body || '' }}
+      issue-number: ${{ github.event.issue.number || 0 }}
+      issue-user: ${{ github.event.issue.user.login || '' }}
     secrets:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

@@ -1,5 +1,7 @@
 permissions:
-  contents: read
+  contents: write        # Required for branch creation, commits, and pushes
+  pull-requests: write   # Required for PR creation
+  issues: read          # Required for reading issue data
 
 on:
   workflow_call:
@@ -11,6 +13,22 @@ on:
         required: false
         type: number
         default: 10
+      issue-title:
+        required: false
+        type: string
+        default: ''
+      issue-body:
+        required: false
+        type: string
+        default: ''
+      issue-number:
+        required: false
+        type: number
+        default: 0
+      issue-user:
+        required: false
+        type: string
+        default: ''
     secrets:
       OPENROUTER_API_KEY:
         required: true
@@ -22,6 +40,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full git history for proper branching
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -33,9 +53,163 @@ jobs:
         run: |
           sudo sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b /usr/local/bin
 
+      - name: Append issue data to PROMPT.txt
+        if: inputs.issue-title != ''
+        working-directory: agents/${{ inputs.agent-name }}
+        run: |
+          cat >> PROMPT.txt << 'EOF'
+
+          ---
+
+          # GitHub Issue: ${{ inputs.issue-title }}
+
+          **Issue #${{ inputs.issue-number }}** opened by @${{ inputs.issue-user }}
+
+          ## Issue Description
+
+          ${{ inputs.issue-body }}
+
+          ---
+
+          Please analyze this GitHub issue for a consulting opportunity and generate an appropriate proposal following your standard workflow.
+          EOF
+
       - name: Run agent setup
         working-directory: agents/${{ inputs.agent-name }}
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           task run
+
+      - name: Check if output files exist
+        id: check-output
+        working-directory: agents/${{ inputs.agent-name }}
+        run: |
+          if [ -d "workspace/output" ] && [ "$(ls -A workspace/output)" ]; then
+            echo "has-output=true" >> $GITHUB_OUTPUT
+            echo "Output files found in workspace/output"
+            ls -la workspace/output
+          else
+            echo "has-output=false" >> $GITHUB_OUTPUT
+            echo "No output files found, skipping git operations"
+          fi
+
+      - name: Configure git
+        if: steps.check-output.outputs.has-output == 'true' && inputs.issue-number != 0
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Create branch for proposal
+        if: steps.check-output.outputs.has-output == 'true' && inputs.issue-number != 0
+        id: create-branch
+        run: |
+          # Sanitize issue title for branch name
+          SANITIZED_TITLE=$(echo "${{ inputs.issue-title }}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g' | sed 's/--*/-/g' | sed 's/^-//;s/-$//' | cut -c1-50)
+          BRANCH_NAME="proposal/${{ inputs.issue-number }}-${SANITIZED_TITLE}"
+
+          # Check if branch exists, append timestamp if it does
+          if git ls-remote --heads origin "$BRANCH_NAME" | grep -q "$BRANCH_NAME"; then
+            TIMESTAMP=$(date +%s)
+            BRANCH_NAME="proposal/${{ inputs.issue-number }}-${SANITIZED_TITLE}-${TIMESTAMP}"
+            echo "Branch already exists, using: $BRANCH_NAME"
+          fi
+
+          echo "branch-name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+          git checkout -b "$BRANCH_NAME"
+          echo "Created branch: $BRANCH_NAME"
+
+      - name: Move proposal files to proposals/new directory
+        if: steps.check-output.outputs.has-output == 'true' && inputs.issue-number != 0
+        working-directory: agents/${{ inputs.agent-name }}
+        run: |
+          # Create proposals/new directory structure
+          PROPOSAL_DIR="../../proposals/new/proposal-${{ inputs.issue-number }}"
+          mkdir -p "$PROPOSAL_DIR"
+
+          # Move all files from workspace/output to proposals/new/proposal-{issue-number}
+          if [ -d "workspace/output" ] && [ "$(ls -A workspace/output)" ]; then
+            cp -r workspace/output/* "$PROPOSAL_DIR/"
+            echo "Files moved to $PROPOSAL_DIR"
+            ls -la "$PROPOSAL_DIR"
+          fi
+
+      - name: Commit proposal files
+        if: steps.check-output.outputs.has-output == 'true' && inputs.issue-number != 0
+        run: |
+          git add proposals/new/
+
+          # Create commit message following Conventional Commits
+          COMMIT_MSG=$(cat <<'EOF'
+          feat(proposals): add proposal for ${{ inputs.issue-title }} - #${{ inputs.issue-number }}
+
+          Generated proposal for consulting opportunity
+
+          Issue: #${{ inputs.issue-number }}
+          Agent: ${{ inputs.agent-name }}
+          Triggered by: @${{ inputs.issue-user }}
+          EOF
+          )
+
+          git commit -m "$COMMIT_MSG"
+          echo "Committed proposal files"
+
+      - name: Push branch to remote
+        if: steps.check-output.outputs.has-output == 'true' && inputs.issue-number != 0
+        run: |
+          git push origin "${{ steps.create-branch.outputs.branch-name }}"
+          echo "Pushed branch: ${{ steps.create-branch.outputs.branch-name }}"
+
+      - name: Create Pull Request
+        if: steps.check-output.outputs.has-output == 'true' && inputs.issue-number != 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Create PR body
+          PR_BODY=$(cat <<'EOF'
+          ## Proposal Generated from Issue #${{ inputs.issue-number }}
+
+          **Opportunity**: ${{ inputs.issue-title }}
+          **Requested by**: @${{ inputs.issue-user }}
+          **Agent**: ${{ inputs.agent-name }}
+
+          ### Summary
+
+          This PR contains the generated proposal for the consulting opportunity described in issue #${{ inputs.issue-number }}.
+
+          ### Files Generated
+
+          - `proposals/new/proposal-${{ inputs.issue-number }}/` - All proposal files and supporting materials
+
+          ### Review Checklist
+
+          - [ ] Proposal accurately addresses the opportunity in #${{ inputs.issue-number }}
+          - [ ] Technical approach is sound and feasible
+          - [ ] Pricing and timeline are appropriate
+          - [ ] Content is professional and ready for client presentation
+          - [ ] All relevant context from issue is incorporated
+
+          ### Next Steps
+
+          1. Review the generated proposal
+          2. Provide feedback via PR comments
+          3. Request regeneration by re-triggering the workflow if needed
+          4. Approve and merge when ready to finalize
+
+          ---
+
+          🤖 Generated with proposals agent via issue #${{ inputs.issue-number }}
+
+          Closes #${{ inputs.issue-number }}
+          EOF
+          )
+
+          # Create the PR
+          gh pr create \
+            --title "Proposal: ${{ inputs.issue-title }} (#${{ inputs.issue-number }})" \
+            --body "$PR_BODY" \
+            --base main \
+            --head "${{ steps.create-branch.outputs.branch-name }}" \
+            --label "proposal"
+
+          echo "Pull request created successfully"

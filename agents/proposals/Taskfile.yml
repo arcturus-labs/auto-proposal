@@ -13,6 +13,7 @@ tasks:
   run:
     desc: Run the proposals agent in run mode
     cmds:
+      - task: context
       - uv run agent.py -p PROMPT.txt
   clean:
     desc: Clean up temporary files

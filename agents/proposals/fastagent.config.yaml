@@ -46,7 +46,7 @@ mcp:
             args: ["mcp-server-fetch"]
         filesystem:
             command: "npx"
-            args: ["-y", "@modelcontextprotocol/server-filesystem", "../../"]
+            args: ["-y", "@modelcontextprotocol/server-filesystem", "./workspace"]
         thinking:
             command: "npx"
             args: ["-y", "@modelcontextprotocol/server-sequential-thinking"]

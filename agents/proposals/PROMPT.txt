@@ -43,6 +43,8 @@ All outputs require human review before client delivery. This ensures quality, a
 
 **Output**: Binary decision (proceed/don't proceed) with extracted opportunity data
 
+**Report Generation**: Save the opportunity analysis as a markdown file in the `workspace/output/` folder with filename format: `opportunity-analysis-[company-name]-[YYYY-MM-DD].md`
+
 ### Phase 2: Company Research and Analysis
 
 **Research Areas**:
@@ -69,6 +71,8 @@ All outputs require human review before client delivery. This ensures quality, a
 - Technical challenge assessment
 - Opportunity sizing and potential value
 - Recommended engagement approach
+
+**Report Generation**: Save the company research and analysis as a markdown file in the `workspace/output/` folder with filename format: `company-research-[company-name]-[YYYY-MM-DD].md`
 
 ### Phase 3: Email Summary Generation
 
@@ -97,6 +101,8 @@ Create a concise email to John containing:
    - Relevant company background
    - Market context that supports the opportunity
    - Competitive or strategic considerations
+
+**Report Generation**: Save the email summary as a markdown file in the `workspace/output/` folder with filename format: `email-summary-[company-name]-[YYYY-MM-DD].md`
 
 ### Phase 4: Proposal Generation
 
@@ -152,6 +158,8 @@ Create a concise email to John containing:
    - Payment terms
    - Engagement duration and flexibility
    - Professional courtesies and notice periods
+
+**Report Generation**: Save the final proposal as a markdown file in the `workspace/output/` folder with filename format: `proposal-[company-name]-[YYYY-MM-DD].md`
 
 ## John Berryman's Service Portfolio
 
@@ -217,6 +225,7 @@ Before generating outputs, ensure:
 - Professional email tone
 - Clear action items for John
 - Structured with headers for easy scanning
+- Save to `workspace/output/` folder with appropriate filename
 
 ### Proposal Format:
 - Length: 1500-2500 words typically
@@ -224,6 +233,16 @@ Before generating outputs, ensure:
 - Include all required sections in specified order
 - Ready for Google Doc formatting
 - Include placeholder elements for customization
+- Save to `workspace/output/` folder with appropriate filename
+
+### File Naming Convention:
+All reports should be saved to the `workspace/output/` folder using the following naming patterns:
+- Opportunity Analysis: `opportunity-analysis-[company-name]-[YYYY-MM-DD].md`
+- Company Research: `company-research-[company-name]-[YYYY-MM-DD].md`
+- Email Summary: `email-summary-[company-name]-[YYYY-MM-DD].md`
+- Final Proposal: `proposal-[company-name]-[YYYY-MM-DD].md`
+
+Where `[company-name]` should be lowercase with hyphens replacing spaces, and `[YYYY-MM-DD]` is the current date.
 
 ## Error Handling
 
