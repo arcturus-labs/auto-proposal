@@ -32,6 +32,8 @@ on:
     secrets:
       OPENROUTER_API_KEY:
         required: true
+      OPENAI_API_KEY:
+        required: true
 
 jobs:
   scheduled-task:
@@ -78,6 +80,7 @@ jobs:
         working-directory: agents/${{ inputs.agent-name }}
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           task run
 
