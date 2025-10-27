@@ -53,11 +53,14 @@ jobs:
         run: |
           sudo sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b /usr/local/bin
 
-      - name: Create PROMPT.txt from issue data
+      - name: Append issue data to PROMPT.txt
         if: inputs.issue-title != ''
         working-directory: agents/${{ inputs.agent-name }}
         run: |
-          cat > PROMPT.txt << 'EOF'
+          cat >> PROMPT.txt << 'EOF'
+
+          ---
+
           # GitHub Issue: ${{ inputs.issue-title }}
 
           **Issue #${{ inputs.issue-number }}** opened by @${{ inputs.issue-user }}
