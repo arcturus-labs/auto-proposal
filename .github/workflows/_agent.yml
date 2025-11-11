@@ -101,20 +101,9 @@ jobs:
             exit 1
           fi
 
-          # Create PR body
-          DIRECTORY="${{ inputs.directory }}"
-          PR_BODY=$(cat <<EOF
-## Proposal Generated
-
-Draft proposal created at \`proposals/${DIRECTORY}/draftproposal.md\`.
-
----
-EOF
-          )
-
           gh pr create \
-            --title "Proposal for ${DIRECTORY}" \
-            --body "$PR_BODY" \
+            --title "Proposal for ${{ inputs.directory }}" \
+            --body "Draft proposal created at \`proposals/${{ inputs.directory }}/draft_proposal.md\`." \
             --base main \
             --head "${TARGET_BRANCH}" \
             --label "proposal"
