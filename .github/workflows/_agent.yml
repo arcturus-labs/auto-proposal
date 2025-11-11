@@ -9,6 +9,7 @@ on:
       agent-name:
         required: true
         type: string
+        default: proposals
       timeout-minutes:
         required: false
         type: number

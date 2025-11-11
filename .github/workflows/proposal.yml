@@ -3,17 +3,11 @@ name: Proposals workflow
 permissions:
   contents: write        # Create branches, commit, push
   pull-requests: write   # Create and update PRs
-  issues: read          # Read issue data
 
 on:
-  # Trigger when an issue is labeled
-  issues:
-    types: [labeled]
-  # Allow manual triggering of the workflow
-  workflow_dispatch:
   push:
-    paths:
-      - 'proposals/**'
+    branches-ignore:
+      - main
 
 jobs:
   detect-new-directory:
@@ -22,7 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       has_new_directory: ${{ steps.check.outputs.has_new_directory }}
-      directories: ${{ steps.check.outputs.directories }}
       directory: ${{ steps.check.outputs.directory }}
     steps:
       - uses: actions/checkout@v4
@@ -33,12 +26,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          BASE="${{ github.event.before }}"
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
-            BASE=$(git rev-list --max-parents=0 HEAD)
-          fi
+          git fetch origin main --depth=1
 
-          ADDED_FILES=$(git diff --name-status "$BASE" HEAD -- 'proposals/**' | awk '$1=="A"{print $2}')
+          BASE="origin/main"
+
+          ADDED_FILES=$(git diff --name-status "$BASE"...HEAD -- 'proposals/**' | awk '$1=="A"{print $2}')
           if [ -z "$ADDED_FILES" ]; then
             echo "has_new_directory=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -65,24 +57,14 @@ jobs:
 
           {
             echo "has_new_directory=true"
-            echo "directories<<EOF"
-            for dir in "${sorted_dirs[@]}"; do
-              echo "$dir"
-            done
-            echo "EOF"
             echo "directory=${sorted_dirs[0]}"
           } >> "$GITHUB_OUTPUT"
 
   proposals-agent:
     needs: detect-new-directory
-    # Only run when the "proposal" label is applied
-    if: >
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'issues' && github.event.label.name == 'proposal') ||
-      (github.event_name == 'push' && needs.detect-new-directory.outputs.has_new_directory == 'true')
+    if: needs.detect-new-directory.outputs.has_new_directory == 'true'
     uses: ./.github/workflows/_agent.yml
     with:
-      agent-name: proposals
       directory: ${{ needs.detect-new-directory.outputs.directory }}
     secrets:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
