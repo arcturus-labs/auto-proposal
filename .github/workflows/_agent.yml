@@ -13,22 +13,9 @@ on:
         required: false
         type: number
         default: 10
-      issue-title:
-        required: false
+      directory:
+        required: true
         type: string
-        default: ''
-      issue-body:
-        required: false
-        type: string
-        default: ''
-      issue-number:
-        required: false
-        type: number
-        default: 0
-      issue-user:
-        required: false
-        type: string
-        default: ''
     secrets:
       OPENROUTER_API_KEY:
         required: true
