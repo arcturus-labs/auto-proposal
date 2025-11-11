@@ -11,18 +11,80 @@ on:
     types: [labeled]
   # Allow manual triggering of the workflow
   workflow_dispatch:
+  push:
+    paths:
+      - 'proposals/**'
 
 jobs:
+  detect-new-directory:
+    name: Detect new proposal directory
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      has_new_directory: ${{ steps.check.outputs.has_new_directory }}
+      directories: ${{ steps.check.outputs.directories }}
+      directory: ${{ steps.check.outputs.directory }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check for new directories
+        id: check
+        run: |
+          set -euo pipefail
+
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE=$(git rev-list --max-parents=0 HEAD)
+          fi
+
+          ADDED_FILES=$(git diff --name-status "$BASE" HEAD -- 'proposals/**' | awk '$1=="A"{print $2}')
+          if [ -z "$ADDED_FILES" ]; then
+            echo "has_new_directory=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          declare -A NEW_DIRS_DICT
+          while IFS= read -r file; do
+            if [[ "$file" != proposals/*/* ]]; then
+              continue
+            fi
+            first_level="proposals/$(echo "$file" | cut -d/ -f2)"
+            if git ls-tree "$BASE" -- "$first_level" >/dev/null 2>&1; then
+              continue
+            fi
+            NEW_DIRS_DICT["$first_level"]=1
+          done <<< "$ADDED_FILES"
+
+          if [ "${#NEW_DIRS_DICT[@]}" -eq 0 ]; then
+            echo "has_new_directory=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          mapfile -t sorted_dirs < <(printf '%s\n' "${!NEW_DIRS_DICT[@]}" | sort)
+
+          {
+            echo "has_new_directory=true"
+            echo "directories<<EOF"
+            for dir in "${sorted_dirs[@]}"; do
+              echo "$dir"
+            done
+            echo "EOF"
+            echo "directory=${sorted_dirs[0]}"
+          } >> "$GITHUB_OUTPUT"
+
   proposals-agent:
+    needs: detect-new-directory
     # Only run when the "proposal" label is applied
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'proposal'
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issues' && github.event.label.name == 'proposal') ||
+      (github.event_name == 'push' && needs.detect-new-directory.outputs.has_new_directory == 'true')
     uses: ./.github/workflows/_agent.yml
     with:
       agent-name: proposals
-      issue-title: ${{ github.event.issue.title || '' }}
-      issue-body: ${{ github.event.issue.body || '' }}
-      issue-number: ${{ github.event.issue.number || 0 }}
-      issue-user: ${{ github.event.issue.user.login || '' }}
+      directory: ${{ needs.detect-new-directory.outputs.directory }}
+      timeout-minutes: 10
     secrets:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

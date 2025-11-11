@@ -34,3 +34,8 @@ ENV/
 .vscode/
 *.swp
 *.swo
+
+
+# ETC
+logs.txt
+

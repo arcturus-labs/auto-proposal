@@ -4,8 +4,7 @@ tasks:
     desc: Fetch context for the proposals agent
     cmds:
       - mkdir -p workspace
-      - mkdir -p workspace/context
-      - mkdir -p workspace/output
+      - cp ../../proposals/new/proposal-${{ inputs.issue-number }}/* workspace/
   chat:
     desc: Run the proposals agent in chat mode
     cmds:
