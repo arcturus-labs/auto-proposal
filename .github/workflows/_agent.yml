@@ -95,46 +95,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Create PR body
-          PR_BODY=$(cat <<'EOF'
-          ## Proposal Generated 
-
-          ### Summary
-
-          This PR contains the generated proposal for 
-
-          ### Files Generated
-
-       
-          ### Review Checklist
-
-          - [ ] Proposal accurately addresses the opportunity 
-          - [ ] Technical approach is sound and feasible
-          - [ ] Pricing and timeline are appropriate
-          - [ ] Content is professional and ready for client presentation
-          - [ ] All relevant context from issue is incorporated
-
-          ### Next Steps
-
-          1. Review the generated proposal
-          2. Provide feedback via PR comments
-          3. Request regeneration by re-triggering the workflow if needed
-          4. Approve and merge when ready to finalize
-
-          ---
-
-          EOF
-          )
-
-          # Create the PR
           TARGET_BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}"
           if [ -z "${TARGET_BRANCH}" ]; then
             echo "::error::Unable to determine current branch for PR creation (GITHUB_HEAD_REF/GITHUB_REF_NAME empty)"
             exit 1
           fi
 
+          # Create PR body
+          DIRECTORY="${{ inputs.directory }}"
+          PR_BODY=$(cat <<EOF
+## Proposal Generated
+
+Draft proposal created at \`proposals/${DIRECTORY}/draftproposal.md\`.
+
+---
+EOF
+          )
+
           gh pr create \
-            --title "Proposal thingy" \
+            --title "Proposal for ${DIRECTORY}" \
             --body "$PR_BODY" \
             --base main \
             --head "${TARGET_BRANCH}" \
