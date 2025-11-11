@@ -46,7 +46,7 @@ jobs:
         working-directory: agents/${{ inputs.agent-name }}
         run: |
           rm -f workspace/*
-          ln -s ../../proposals/${{ inputs.directory }}/* workspace/proposal/
+          ln -s ../../proposals/${{ inputs.directory }}/* workspace
 
       - name: Run agent setup
         working-directory: agents/${{ inputs.agent-name }}
