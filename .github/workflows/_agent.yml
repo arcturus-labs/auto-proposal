@@ -46,6 +46,7 @@ jobs:
         working-directory: agents/${{ inputs.agent-name }}
         run: |
           ln -s ../../proposals/${{ inputs.directory }}/* workspace/
+
       - name: Run agent setup
         working-directory: agents/${{ inputs.agent-name }}
         env:
@@ -73,36 +74,22 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Create branch for proposal
-        id: create-branch
-        run: |
-          # Sanitize issue title for branch name
-          SANITIZED_TITLE="XXXXXXXXXXXX123"
-          BRANCH_NAME="proposal/${{ inputs.directory }}"
-
-          echo "branch-name=$BRANCH_NAME" >> $GITHUB_OUTPUT
-          git checkout -b "$BRANCH_NAME"
-          echo "Created branch: $BRANCH_NAME"
-
       - name: Commit proposal files
         run: |
-          git add proposals
-
-          # Create commit message following Conventional Commits
-          COMMIT_MSG=$(cat <<'EOF'
-          feat(proposals): add proposal for stuff
-
-          Generated proposal for consulting opportunity
-          EOF
-          )
-
-          git commit -m "$COMMIT_MSG"
+          git add .
+          git commit -m "added proposal draft for ${{ inputs.directory }}"
           echo "Committed proposal files"
 
       - name: Push branch to remote
         run: |
-          git push origin "${{ steps.create-branch.outputs.branch-name }}"
-          echo "Pushed branch: ${{ steps.create-branch.outputs.branch-name }}"
+          set -euo pipefail
+          TARGET_BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}"
+          if [ -z "${TARGET_BRANCH}" ]; then
+            echo "::error::Unable to determine current branch for push (GITHUB_HEAD_REF/GITHUB_REF_NAME empty)"
+            exit 1
+          fi
+          git push origin "HEAD:${TARGET_BRANCH}"
+          echo "Pushed branch: ${TARGET_BRANCH}"
 
       - name: Create Pull Request
         env:
@@ -140,11 +127,17 @@ jobs:
           )
 
           # Create the PR
+          TARGET_BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}"
+          if [ -z "${TARGET_BRANCH}" ]; then
+            echo "::error::Unable to determine current branch for PR creation (GITHUB_HEAD_REF/GITHUB_REF_NAME empty)"
+            exit 1
+          fi
+
           gh pr create \
             --title "Proposal thingy" \
             --body "$PR_BODY" \
             --base main \
-            --head "${{ steps.create-branch.outputs.branch-name }}" \
+            --head "${TARGET_BRANCH}" \
             --label "proposal"
 
           echo "Pull request created successfully"
