@@ -1,7 +1,6 @@
 permissions:
   contents: write        # Required for branch creation, commits, and pushes
   pull-requests: write   # Required for PR creation
-  issues: read          # Required for reading issue data
 
 on:
   workflow_call:
