@@ -20,4 +20,11 @@ async def main():
         await agent.interactive()
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    # asyncio.run(main())
+    # INSERT_YOUR_CODE
+    # Simple file writer: writes "Hello, workspace!" to workspace/hello.txt
+    import os
+
+    os.makedirs("workspace", exist_ok=True)
+    with open("workspace/hello.txt", "w") as f:
+        f.write("Hello, workspace 4!\n")

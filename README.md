@@ -210,3 +210,9 @@ For inquiries about this project or AI workflow automation consulting:
 ---
 
 *Built with ❤️ for intelligent automation and better business processes*
+
+
+---
+
+# TODO
+- proposal.yml directory finding is complex
