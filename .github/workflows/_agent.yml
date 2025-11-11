@@ -42,7 +42,7 @@ jobs:
         run: |
           sudo sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b /usr/local/bin
 
-      - name: Append issue data to PROMPT.txt
+      - name: Link workspace to proposal directory
         working-directory: agents/${{ inputs.agent-name }}
         run: |
           rm -f workspace/*
