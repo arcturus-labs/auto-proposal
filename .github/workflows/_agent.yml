@@ -49,6 +49,7 @@ jobs:
       - name: Run agent setup
         working-directory: agents/${{ inputs.agent-name }}
         env:
+          PROPOSAL_DIRECTORY: ${{ inputs.directory }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
