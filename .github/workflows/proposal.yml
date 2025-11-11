@@ -36,6 +36,12 @@ jobs:
             | sort -u)
 
           if [ -n "${NEW_DIRECTORIES}" ]; then
+            COUNT=$(echo "${NEW_DIRECTORIES}" | wc -l | tr -d ' ')
+            if [ "${COUNT}" -gt 1 ]; then
+              echo "::error::Only one new proposal directory is allowed; found:"
+              echo "${NEW_DIRECTORIES}"
+              exit 1
+            fi
             FIRST_DIRECTORY=$(echo "${NEW_DIRECTORIES}" | head -n 1)
             echo "has_new_directory=true" >> "$GITHUB_OUTPUT"
             echo "directory=${FIRST_DIRECTORY}" >> "$GITHUB_OUTPUT"
