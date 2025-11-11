@@ -26,5 +26,5 @@ if __name__ == "__main__":
     import os
 
     os.makedirs("workspace", exist_ok=True)
-    with open("workspace/hello.txt", "w") as f:
-        f.write("Hello, workspace 2!\n")
+    with open("workspace/proposal/hello.txt", "w") as f:
+        f.write("Hello, workspace 3!\n")

@@ -46,7 +46,7 @@ jobs:
         working-directory: agents/${{ inputs.agent-name }}
         run: |
           rm -f workspace/*
-          ln -s ../../proposals/${{ inputs.directory }}/* workspace/
+          ln -s ../../proposals/${{ inputs.directory }}/* workspace/proposal/
 
       - name: Run agent setup
         working-directory: agents/${{ inputs.agent-name }}
@@ -92,7 +92,7 @@ jobs:
           git push origin "HEAD:${TARGET_BRANCH}"
           echo "Pushed branch: ${TARGET_BRANCH}"
 
-      - name: Create Pull Request
+      - name: Create or update Pull Request
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -102,11 +102,19 @@ jobs:
             exit 1
           fi
 
-          gh pr create \
-            --title "Proposal for ${{ inputs.directory }}" \
-            --body "Draft proposal created at \`proposals/${{ inputs.directory }}/draft_proposal.md\`." \
-            --base main \
-            --head "${TARGET_BRANCH}" \
-            --label "proposal"
+          COMMENT_BODY="Proposal workflow updated from GitHub Actions run https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
 
-          echo "Pull request created successfully"
+          if PR_URL=$(gh pr view "${TARGET_BRANCH}" --json url --jq .url 2>/dev/null); then
+            gh pr comment "${PR_URL}" --body "${COMMENT_BODY}"
+            echo "Existing pull request updated: ${PR_URL}"
+          else
+            gh pr create \
+              --title "Proposal for ${{ inputs.directory }}" \
+              --body "Draft proposal created at \`proposals/${{ inputs.directory }}/draft_proposal.md\`." \
+              --base main \
+              --head "${TARGET_BRANCH}" \
+              --label "proposal"
+
+            PR_URL=$(gh pr view "${TARGET_BRANCH}" --json url --jq .url)
+            echo "Pull request created successfully: ${PR_URL}"
+          fi
