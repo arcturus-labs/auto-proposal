@@ -28,8 +28,12 @@ jobs:
 
           DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
           DEFAULT_BRANCH="${DEFAULT_BRANCH:-main}"
+          echo "Default branch resolved to '${DEFAULT_BRANCH}'"
 
           git fetch origin "${DEFAULT_BRANCH}"
+          echo "Fetched latest from origin/${DEFAULT_BRANCH}"
+
+          echo "Scanning for newly added directories under 'proposals/'"
 
           NEW_DIRECTORIES=$(git diff --name-status "origin/${DEFAULT_BRANCH}...HEAD" -- 'proposals/**/*' \
             | awk '$1 == "A" { split($2, parts, "/"); if (parts[1] == "proposals" && parts[2] != "") print parts[2]; }' \
@@ -43,9 +47,11 @@ jobs:
               exit 1
             fi
             FIRST_DIRECTORY=$(echo "${NEW_DIRECTORIES}" | head -n 1)
+            echo "Detected new proposal directory: '${FIRST_DIRECTORY}'"
             echo "has_new_directory=true" >> "$GITHUB_OUTPUT"
             echo "directory=${FIRST_DIRECTORY}" >> "$GITHUB_OUTPUT"
           else
+            echo "No new proposal directories detected."
             echo "has_new_directory=false" >> "$GITHUB_OUTPUT"
             echo "directory=" >> "$GITHUB_OUTPUT"
           fi

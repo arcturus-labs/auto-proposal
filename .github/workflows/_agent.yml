@@ -36,19 +36,30 @@ jobs:
         uses: astral-sh/setup-uv@v5
 
       - name: Set up Python
-        run: uv python install
+        run: |
+          set -euo pipefail
+          echo "Installing Python toolchain via uv"
+          uv python install
+          echo "Python installation completed"
 
       - name: Install Task runner
         run: |
+          set -euo pipefail
+          echo "Installing Task runner from taskfile.dev"
           sudo sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b /usr/local/bin
+          echo "Task runner installed at /usr/local/bin/task"
 
       - name: Prepare workspace from proposal directory
         working-directory: agents/${{ inputs.agent-name }}
         run: |
+          set -euo pipefail
+          echo "Resetting workspace directory for agent '${{ inputs.agent-name }}'"
           rm -rf workspace
           mkdir -p workspace
           mkdir -p ../../proposals/${{ inputs.directory }}
+          echo "Copying existing proposal contents from 'proposals/${{ inputs.directory }}'"
           cp -a ../../proposals/${{ inputs.directory }}/. workspace/ || true
+          echo "Workspace prepared at 'agents/${{ inputs.agent-name }}/workspace'"
 
       - name: Run agent setup
         working-directory: agents/${{ inputs.agent-name }}
@@ -57,14 +68,20 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
+          set -euo pipefail
+          echo "Running proposal agent with Task for directory '${PROPOSAL_DIRECTORY}'"
           task run
+          echo "Task 'run' completed successfully"
 
       - name: Sync workspace back to proposal directory
         working-directory: agents/${{ inputs.agent-name }}
         run: |
+          set -euo pipefail
+          echo "Syncing workspace back to 'proposals/${{ inputs.directory }}'"
           rm -rf ../../proposals/${{ inputs.directory }}
           mkdir -p ../../proposals/${{ inputs.directory }}
           cp -a workspace/. ../../proposals/${{ inputs.directory }}/
+          echo "Workspace synchronized"
 
       - name: Configure git
         run: |
@@ -73,9 +90,15 @@ jobs:
 
       - name: Commit proposal files
         run: |
+          set -euo pipefail
+          echo "Staging proposal changes for directory '${{ inputs.directory }}'"
           git add .
-          git commit -m "added proposal draft for ${{ inputs.directory }}"
-          echo "Committed proposal files"
+          if git diff --cached --quiet; then
+            echo "No changes detected to commit"
+          else
+            git commit -m "added proposal draft for ${{ inputs.directory }}"
+            echo "Committed proposal files"
+          fi
 
       - name: Push branch to remote
         run: |
@@ -85,6 +108,7 @@ jobs:
             echo "::error::Unable to determine current branch for push (GITHUB_HEAD_REF/GITHUB_REF_NAME empty)"
             exit 1
           fi
+          echo "Pushing changes to branch '${TARGET_BRANCH}'"
           git push origin "HEAD:${TARGET_BRANCH}"
           echo "Pushed branch: ${TARGET_BRANCH}"
 
@@ -92,6 +116,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           TARGET_BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}"
           if [ -z "${TARGET_BRANCH}" ]; then
             echo "::error::Unable to determine current branch for PR creation (GITHUB_HEAD_REF/GITHUB_REF_NAME empty)"
@@ -101,9 +126,11 @@ jobs:
           COMMENT_BODY="Proposal workflow updated from GitHub Actions run https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
 
           if PR_URL=$(gh pr view "${TARGET_BRANCH}" --json url --jq .url 2>/dev/null); then
+            echo "Updating existing pull request: ${PR_URL}"
             gh pr comment "${PR_URL}" --body "${COMMENT_BODY}"
             echo "Existing pull request updated: ${PR_URL}"
           else
+            echo "Creating new pull request for branch '${TARGET_BRANCH}'"
             gh pr create \
               --title "Proposal for ${{ inputs.directory }}" \
               --body "Draft proposal created at \`proposals/${{ inputs.directory }}/draft_proposal.md\`." \
