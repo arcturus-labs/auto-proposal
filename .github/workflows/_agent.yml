@@ -42,11 +42,13 @@ jobs:
         run: |
           sudo sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b /usr/local/bin
 
-      - name: Link workspace to proposal directory
+      - name: Prepare workspace from proposal directory
         working-directory: agents/${{ inputs.agent-name }}
         run: |
-          rm -f workspace/*
-          ln -s ../../proposals/${{ inputs.directory }}/* workspace
+          rm -rf workspace
+          mkdir -p workspace
+          mkdir -p ../../proposals/${{ inputs.directory }}
+          cp -a ../../proposals/${{ inputs.directory }}/. workspace/ || true
 
       - name: Run agent setup
         working-directory: agents/${{ inputs.agent-name }}
@@ -57,18 +59,12 @@ jobs:
         run: |
           task run
 
-      - name: Check if output files exist
-        id: check-output
+      - name: Sync workspace back to proposal directory
         working-directory: agents/${{ inputs.agent-name }}
         run: |
-          if [ -d "workspace/output" ] && [ "$(ls -A workspace/output)" ]; then
-            echo "has-output=true" >> $GITHUB_OUTPUT
-            echo "Output files found in workspace/output"
-            ls -la workspace/output
-          else
-            echo "has-output=false" >> $GITHUB_OUTPUT
-            echo "No output files found, skipping git operations"
-          fi
+          rm -rf ../../proposals/${{ inputs.directory }}
+          mkdir -p ../../proposals/${{ inputs.directory }}
+          cp -a workspace/. ../../proposals/${{ inputs.directory }}/
 
       - name: Configure git
         run: |
