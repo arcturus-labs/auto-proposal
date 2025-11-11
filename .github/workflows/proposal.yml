@@ -21,44 +21,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check for new directories
+      - name: Check for new directories within proposals
         id: check
         run: |
           set -euo pipefail
 
-          git fetch origin main --depth=1
+          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
+          DEFAULT_BRANCH="${DEFAULT_BRANCH:-main}"
 
-          BASE="origin/main"
+          git fetch origin "${DEFAULT_BRANCH}"
 
-          ADDED_FILES=$(git diff --name-status "$BASE"...HEAD -- 'proposals/**' | awk '$1=="A"{print $2}')
-          if [ -z "$ADDED_FILES" ]; then
+          NEW_DIRECTORIES=$(git diff --name-status "origin/${DEFAULT_BRANCH}...HEAD" -- 'proposals/**/*' \
+            | awk '$1 == "A" { split($2, parts, "/"); if (parts[1] == "proposals" && parts[2] != "") print parts[2]; }' \
+            | sort -u)
+
+          if [ -n "${NEW_DIRECTORIES}" ]; then
+            FIRST_DIRECTORY=$(echo "${NEW_DIRECTORIES}" | head -n 1)
+            echo "has_new_directory=true" >> "$GITHUB_OUTPUT"
+            echo "directory=${FIRST_DIRECTORY}" >> "$GITHUB_OUTPUT"
+          else
             echo "has_new_directory=false" >> "$GITHUB_OUTPUT"
-            exit 0
+            echo "directory=" >> "$GITHUB_OUTPUT"
           fi
-
-          declare -A NEW_DIRS_DICT
-          while IFS= read -r file; do
-            if [[ "$file" != proposals/*/* ]]; then
-              continue
-            fi
-            first_level="proposals/$(echo "$file" | cut -d/ -f2)"
-            if git ls-tree "$BASE" -- "$first_level" >/dev/null 2>&1; then
-              continue
-            fi
-            NEW_DIRS_DICT["$first_level"]=1
-          done <<< "$ADDED_FILES"
-
-          if [ "${#NEW_DIRS_DICT[@]}" -eq 0 ]; then
-            echo "has_new_directory=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          mapfile -t sorted_dirs < <(printf '%s\n' "${!NEW_DIRS_DICT[@]}" | sort)
-
-          {
-            echo "has_new_directory=true"
-            echo "directory=${sorted_dirs[0]}"
-          } >> "$GITHUB_OUTPUT"
 
   proposals-agent:
     needs: detect-new-directory
